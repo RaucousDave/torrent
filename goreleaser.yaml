@@ -49,6 +49,7 @@ changelog:
       - "^test:"
 
 release:
+  replace_existing_artifacts: true
   github:
     owner: RaucousDave
     name: torrent
