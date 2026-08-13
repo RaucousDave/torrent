@@ -1,4 +1,4 @@
-// Package cmd defines the command-line interface for go-load-test.
+// Package cmd defines the command-line interface for torrent.
 package cmd
 
 import (

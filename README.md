@@ -15,6 +15,12 @@ interface.
 
 ## Installation
 
+Install the latest release binary:
+
+```bash
+go install github.com/RaucousDave/torrent@latest
+```
+
 Run the tool directly from the repository:
 
 ```bash
@@ -32,6 +38,17 @@ On Windows, the output can be named `torrent.exe`:
 ```bash
 go build -o torrent.exe .
 ```
+
+To ship a release for other users, tag the repo and let GoReleaser publish the
+artifacts:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow in `.github/workflows/release.yml` runs GoReleaser on tag push and
+uploads the binaries to GitHub Releases.
 
 ## Usage
 

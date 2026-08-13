@@ -1,7 +1,7 @@
 package main
 
 import (
-	"RaucousDave/torrent/cmd"
+	"github.com/RaucousDave/torrent/cmd"
 )
 
 func main() {

@@ -1,13 +1,14 @@
 package cmd
 
 import (
-	"RaucousDave/torrent/functions"
 	"context"
 	"log"
 	"net/http"
 	"os"
 	"sync"
 	"time"
+
+	"github.com/RaucousDave/torrent/functions"
 
 	"github.com/spf13/cobra"
 )
@@ -44,21 +45,6 @@ Use --output-file to persist the summary as JSON.`,
 		var wg sync.WaitGroup
 		wg.Add(count)
 		client := &http.Client{}
-		// for i := 1; i <= count; i++ {
-		// 	go func() {
-		// 		defer wg.Done()
-		// 		params := functions.MakeRequestParams{
-		// 			URL: url, Method: "POST", Body: body,
-		// 			Headers: map[string]string{"Content-Type": "application/json"},
-		// 		}
-		// 		metrics, err := functions.MakeRequest(client, params)
-		// 		if err != nil {
-		// 			resultsChan <- &functions.RequestMetric{Error: err.Error(), Url: url, Method: "POST"}
-		// 			return
-		// 		}
-		// 		resultsChan <- metrics
-		// 	}()
-		// }
 
 		ctx := context.Background()
 		for i := 1; i <= count; i++ {

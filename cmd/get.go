@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"RaucousDave/torrent/functions"
+	"github.com/RaucousDave/torrent/functions"
 	"context"
 	"net/http"
 	"sync"

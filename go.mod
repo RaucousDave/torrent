@@ -1,4 +1,4 @@
-module RaucousDave/torrent
+module github.com/RaucousDave/torrent
 
 go 1.26.2
 
