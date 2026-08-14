@@ -10,18 +10,66 @@ interface.
 
 ## Requirements
 
-- Go 1.26.2 or newer, as declared in `go.mod`
+- Go 1.26.2 or newer, as declared in `go.mod` only if installing with Go
 - A reachable HTTP or HTTPS endpoint
 
-## Installation
+## Download
 
-Install the latest release binary:
+Pre-built binaries for every supported platform are attached to each
+[GitHub Release](https://github.com/RaucousDave/torrent/releases). No Go
+toolchain required — just download, extract, and run.
+
+### Latest release — v1.0.1
+
+| Platform | Architecture | Archive |
+| --- | --- | --- |
+| Linux | x86-64 (amd64) | `torrent_1.0.1_linux_amd64.tar.gz` |
+| Linux | ARM64 | `torrent_1.0.1_linux_arm64.tar.gz` |
+| macOS | x86-64 (Intel) | `torrent_1.0.1_darwin_amd64.tar.gz` |
+| macOS | ARM64 (Apple Silicon) | `torrent_1.0.1_darwin_arm64.tar.gz` |
+| Windows | x86-64 (amd64) | `torrent_1.0.1_windows_amd64.zip` |
+| Windows | ARM64 | `torrent_1.0.1_windows_arm64.zip` |
+
+Each archive contains the `torrent` binary (or `torrent.exe` on Windows),
+the `LICENSE`, and this `README`.
+
+A `checksums.txt` file is also attached to the release so you can verify
+the integrity of any download.
+
+#### Linux / macOS
+
+```bash
+# Replace <archive> with the filename for your platform
+tar -xzf <archive>
+chmod +x torrent
+./torrent --help
+```
+
+To install system-wide:
+
+```bash
+sudo mv torrent /usr/local/bin/
+torrent --help
+```
+
+#### Windows
+
+Extract the `.zip` archive with File Explorer or PowerShell:
+
+```powershell
+Expand-Archive torrent_1.0.1_windows_amd64.zip -DestinationPath .
+.\torrent.exe --help
+```
+
+## Installation from source
+
+Install via `go install`:
 
 ```bash
 go install github.com/RaucousDave/torrent@latest
 ```
 
-Run the tool directly from the repository:
+Run directly from the repository without building:
 
 ```bash
 go run . --help
@@ -33,18 +81,17 @@ Build a standalone binary:
 go build -o torrent .
 ```
 
-On Windows, the output can be named `torrent.exe`:
+On Windows:
 
 ```bash
 go build -o torrent.exe .
 ```
 
-To ship a release for other users, tag the repo and let GoReleaser publish the
-artifacts:
+To publish a new release, tag the repo and push — GoReleaser handles the rest:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
 The workflow in `.github/workflows/release.yml` runs GoReleaser on tag push and
@@ -55,13 +102,22 @@ uploads the binaries to GitHub Releases.
 The CLI has two workload commands:
 
 ```bash
-go run . get [flags]
-go run . post [flags]
+torrent get [flags]
+torrent post [flags]
 ```
 
+> **Note:** If you are running from source without building a binary, replace
+> `torrent` with `go run .` in all examples below:
+> ```bash
+> go run . get [flags]
+> ```
+> On Windows, the installed binary is `torrent.exe` — you can also add it to
+> your `PATH` and call it as `torrent` from any directory.
+
 `--count` controls how many worker goroutines run concurrently. Each worker
-loops until its `--duration` timeout expires, so the number of requests attempted
-can be higher than the configured count.
+loops continuously — firing requests back-to-back — until its `--duration`
+timeout expires, so the total number of requests attempted will typically be
+much higher than `--count`.
 
 ### GET
 
@@ -84,7 +140,7 @@ go run . post \
   --url https://example.com/api/items \
   --count 50 \
   --duration 30s \
-  --body-file test/payload.json \
+  --body-file payload.json \
   --output-file post-results.json
 ```
 
@@ -94,7 +150,9 @@ The POST command sets `Content-Type: application/json` for every request. If
 ### Output Files
 
 If `--output-file` points to an existing file, the CLI asks whether to overwrite
-it. Use `--force` to skip the prompt:
+it. Choosing **N** at that prompt causes the CLI to ask for a new filename
+instead. Use `--force` to skip the prompt entirely and overwrite without
+confirmation:
 
 ```bash
 go run . get \
@@ -127,7 +185,7 @@ Both `get` and `post` support:
 
 ## Output
 
-The CLI prints a human-readable summary containing:
+The CLI prints a human-readable summary to stdout containing:
 
 - total configured workers;
 - successful and failed request counts;
@@ -141,12 +199,15 @@ top-level `summary` object and a `requests` field.
 Current export details:
 
 - Durations are serialized as Go duration strings such as `110.7ms`.
-- `summary.total_requests` is the configured worker count, not the total number
-  of request attempts made during the duration window.
-- `requests` is present in the export schema but is not currently populated.
-- A request is counted as failed when request execution returns an error or when
-  the response status code is `400`; other HTTP status codes are currently
-  counted as successful.
+- `summary.total_requests` is the configured worker count (`--count`), not the
+  total number of request attempts made during the duration window.
+- `requests` is present in the export schema but is not currently populated
+  (it serializes as `null`).
+- A request is counted as failed when request execution returns a transport
+  error or when the response status code is `400`; all other HTTP status codes
+  are counted as successful.
+- TTFB is measured from the moment the request is sent until the response
+  headers are received (before the body is fully read).
 
 Example summary shape:
 
@@ -189,16 +250,14 @@ functions/
   -> processResults.go Aggregation, logging, and JSON export
   -> calculate*.go     Duration, integer, and percentile statistics
   -> fileCheck.go      Interactive output-file collision handling
-
-test/
-  -> payload.json      Sample JSON body for POST requests
 ```
 
 Execution flow:
 
 1. A command reads flags and creates one shared `http.Client`.
 2. The command starts `count` worker goroutines.
-3. Each worker loops until its `duration` context expires.
+3. Each worker runs until its `duration` context expires, firing requests
+   back-to-back in a tight loop.
 4. Each request result is sent as a `functions.RequestMetric` through a buffered
    channel.
 5. A `sync.WaitGroup` closes the results channel after all workers finish.
@@ -222,8 +281,6 @@ go run . --help
 go run . get --help
 go run . post --help
 ```
-
-The repository includes `test/payload.json` as a sample POST body.
 
 ## License
 
