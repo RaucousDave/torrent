@@ -19,6 +19,53 @@ Pre-built binaries for every supported platform are attached to each
 [GitHub Release](https://github.com/RaucousDave/torrent/releases). No Go
 toolchain required — just download, extract, and run.
 
+### Install with a web request
+
+Use this option when you want the released binary only, without cloning,
+forking, downloading source code, or installing any build files.
+
+#### Linux / macOS
+
+```bash
+tmpdir="$(mktemp -d)"
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+arch="$(uname -m)"
+
+case "$arch" in
+  x86_64|amd64) arch="amd64" ;;
+  arm64|aarch64) arch="arm64" ;;
+  *) echo "Unsupported architecture: $arch" >&2; exit 1 ;;
+esac
+
+url="$(
+  curl -fsSL https://api.github.com/repos/RaucousDave/torrent/releases/latest |
+  sed -n "s/.*\"browser_download_url\": \"\\([^\"]*${os}_${arch}\\.tar\\.gz\\)\".*/\\1/p" |
+  head -n 1
+)"
+
+curl -fsSL "$url" -o "$tmpdir/torrent.tar.gz"
+tar -xzf "$tmpdir/torrent.tar.gz" -C "$tmpdir"
+sudo install -m 0755 "$tmpdir/torrent" /usr/local/bin/torrent
+torrent --help
+```
+
+#### Windows PowerShell
+
+```powershell
+$release = Invoke-RestMethod https://api.github.com/repos/RaucousDave/torrent/releases/latest
+$asset = $release.assets | Where-Object { $_.name -match 'windows_amd64\.zip$' } | Select-Object -First 1
+$zip = Join-Path $env:TEMP $asset.name
+$dest = Join-Path $env:LOCALAPPDATA 'Programs\torrent'
+
+Invoke-WebRequest $asset.browser_download_url -OutFile $zip
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Expand-Archive $zip -DestinationPath $dest -Force
+& "$dest\torrent.exe" --help
+```
+
+Add `$dest` to your user `PATH` if you want to run `torrent.exe` from any
+terminal location.
+
 ### Latest release — v1.0.1
 
 | Platform | Architecture | Archive |
