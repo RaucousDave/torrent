@@ -66,16 +66,16 @@ Expand-Archive $zip -DestinationPath $dest -Force
 Add `$dest` to your user `PATH` if you want to run `torrent.exe` from any
 terminal location.
 
-### Latest release — v1.0.1
+### Latest release — v1.0.0
 
 | Platform | Architecture | Archive |
 | --- | --- | --- |
-| Linux | x86-64 (amd64) | `torrent_1.0.1_linux_amd64.tar.gz` |
-| Linux | ARM64 | `torrent_1.0.1_linux_arm64.tar.gz` |
-| macOS | x86-64 (Intel) | `torrent_1.0.1_darwin_amd64.tar.gz` |
-| macOS | ARM64 (Apple Silicon) | `torrent_1.0.1_darwin_arm64.tar.gz` |
-| Windows | x86-64 (amd64) | `torrent_1.0.1_windows_amd64.zip` |
-| Windows | ARM64 | `torrent_1.0.1_windows_arm64.zip` |
+| Linux | x86-64 (amd64) | `torrent_1.0.0_linux_amd64.tar.gz` |
+| Linux | ARM64 | `torrent_1.0.0_linux_arm64.tar.gz` |
+| macOS | x86-64 (Intel) | `torrent_1.0.0_darwin_amd64.tar.gz` |
+| macOS | ARM64 (Apple Silicon) | `torrent_1.0.0_darwin_arm64.tar.gz` |
+| Windows | x86-64 (amd64) | `torrent_1.0.0_windows_amd64.zip` |
+| Windows | ARM64 | `torrent_1.0.0_windows_arm64.zip` |
 
 Each archive contains the `torrent` binary (or `torrent.exe` on Windows),
 the `LICENSE`, and this `README`.
@@ -104,7 +104,7 @@ torrent --help
 Extract the `.zip` archive with File Explorer or PowerShell:
 
 ```powershell
-Expand-Archive torrent_1.0.1_windows_amd64.zip -DestinationPath .
+Expand-Archive torrent_1.0.0_windows_amd64.zip -DestinationPath .
 .\torrent.exe --help
 ```
 
