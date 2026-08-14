@@ -124,7 +124,7 @@ much higher than `--count`.
 Run 100 concurrent GET workers for 30 seconds and write a JSON summary:
 
 ```bash
-go run . get \
+torrent get \
   --url https://example.com/health \
   --count 100 \
   --duration 30s \
@@ -136,7 +136,7 @@ go run . get \
 Use a file as the request body for POST workers:
 
 ```bash
-go run . post \
+torrent post \
   --url https://example.com/api/items \
   --count 50 \
   --duration 30s \
@@ -155,7 +155,7 @@ instead. Use `--force` to skip the prompt entirely and overwrite without
 confirmation:
 
 ```bash
-go run . get \
+torrent get \
   --url https://example.com/health \
   --count 25 \
   --duration 10s \
