@@ -60,11 +60,21 @@ $dest = Join-Path $env:LOCALAPPDATA 'Programs\torrent'
 Invoke-WebRequest $asset.browser_download_url -OutFile $zip
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Expand-Archive $zip -DestinationPath $dest -Force
+
+# Add to PATH
+$currentPath = [Environment]::GetEnvironmentVariable("Path", [EnvironmentVariableTarget]::User)
+
+if ($currentPath -notlike "*$dest*") {
+    $newPath = "$currentPath;$dest"
+    [Environment]::SetEnvironmentVariable("Path", $newPath, [EnvironmentVariableTarget]::User)
+    $env:Path += ";$dest"
+    Write-Host "Added $dest to PATH. Please restart your terminal for changes to take effect."
+} else {
+    Write-Host "$dest is already in PATH."
+}
+
 & "$dest\torrent.exe" --help
 ```
-
-Add `$dest` to your user `PATH` if you want to run `torrent.exe` from any
-terminal location.
 
 ### Latest release — v1.0.0
 
@@ -137,8 +147,8 @@ go build -o torrent.exe .
 To publish a new release, tag the repo and push — GoReleaser handles the rest:
 
 ```bash
-git tag v1.0.2
-git push origin v1.0.2
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 The workflow in `.github/workflows/release.yml` runs GoReleaser on tag push and
